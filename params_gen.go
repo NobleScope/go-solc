@@ -29,17 +29,17 @@ func main() {
 		{
 			BaseURL:    solcBaseURL + "linux-amd64/",
 			Fn:         "params_linux_amd64.go",
-			MinVersion: "0.5.0",
+			MinVersion: "0.4.10",
 		},
 		{
 			BaseURL:    solcBaseURL + "macosx-amd64/",
 			Fn:         "params_darwin_amd64.go",
-			MinVersion: "0.5.0",
+			MinVersion: "0.4.10",
 		},
 		{
 			BaseURL:    solcBaseURL + "macosx-amd64/",
 			Fn:         "params_darwin_arm64.go",
-			MinVersion: "0.8.24",
+			MinVersion: "0.4.10",
 		},
 	}
 
@@ -83,7 +83,7 @@ func gen(target *target) error {
 	model := &model{
 		Target: target,
 		Builds: slices.DeleteFunc(list.Builds, func(build *build) bool {
-			return version.Compare(build.Version, target.MinVersion) < 0
+			return build.Prerelease != "" || version.Compare(build.Version, target.MinVersion) < 0
 		}),
 	}
 	if err := tmpl.Execute(f, model); err != nil {
@@ -104,9 +104,10 @@ type target struct {
 }
 
 type build struct {
-	Path    string  `json:"path"`
-	Version string  `json:"version"`
-	Sha256  bytes32 `json:"sha256"`
+	Path       string  `json:"path"`
+	Version    string  `json:"version"`
+	Prerelease string  `json:"prerelease"`
+	Sha256     bytes32 `json:"sha256"`
 }
 
 // bytes32 is a byte array that is unmarshalled from a hexstring.
